@@ -5,6 +5,7 @@ import cartReducer from "../slices/cartSlice"
 import courseReducer from "../slices/courseSlice"
 import profileReducer from "../slices/profileSlice"
 import viewCourseReducer from "../slices/viewCourseSlice"
+//import categoryReducer from './path/to/categorySlice';
 
 const rootReducer = combineReducers({
   auth: authReducer,

@@ -92,7 +92,7 @@ export default function EditProfile() {
                     message: "Please enter your Date of Birth.",
                   },
                   max: {
-                    value: new Date().toISOString().split("T")[0],
+                    value: new Date().toISOString().split("T")?.[0]||0,
                     message: "Date of Birth cannot be in the future.",
                   },
                 })}

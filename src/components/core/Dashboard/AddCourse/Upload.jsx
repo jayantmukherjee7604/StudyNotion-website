@@ -24,7 +24,8 @@ export default function Upload({
   const inputRef = useRef(null)
 
   const onDrop = (acceptedFiles) => {
-    const file = acceptedFiles[0]
+    const file = acceptedFiles?.[0] || null;  // agar undefined ho to null set hoga
+
     if (file) {
       previewFile(file)
       setSelectedFile(file)

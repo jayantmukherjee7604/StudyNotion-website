@@ -7,7 +7,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom"
 import IconBtn from "../../Common/IconBtn"
 
 export default function VideoDetailsSidebar({ setReviewModal }) {
-  const [activeStatus, setActiveStatus] = useState("")
+  const [activeStatus, setActiveStatus] = useState(null)
   const [videoBarActive, setVideoBarActive] = useState("")
   const navigate = useNavigate()
   const location = useLocation()

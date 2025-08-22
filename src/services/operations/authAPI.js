@@ -144,30 +144,23 @@ export function getPasswordResetToken(email, setEmailSent) {
 
 export function resetPassword(password, confirmPassword, token, navigate) {
   return async (dispatch) => {
-    const toastId = toast.loading("Loading...")
-    dispatch(setLoading(true))
     try {
       const response = await apiConnector("POST", RESETPASSWORD_API, {
         password,
         confirmPassword,
-        token,
-      })
+        token, // ✅ backend needs this
+      });
 
-      console.log("RESETPASSWORD RESPONSE............", response)
-
-      if (!response.data.success) {
-        throw new Error(response.data.message)
+      if (response.data.success) {
+        // show success toast here if needed
+        navigate("/login");
+      } else {
+        // show error toast here
       }
-
-      toast.success("Password Reset Successfully")
-      navigate("/login")
     } catch (error) {
-      console.log("RESETPASSWORD ERROR............", error)
-      toast.error("Failed To Reset Password")
+      console.error("RESET PASSWORD ERROR", error);
     }
-    toast.dismiss(toastId)
-    dispatch(setLoading(false))
-  }
+  };
 }
 
 export function logout(navigate) {

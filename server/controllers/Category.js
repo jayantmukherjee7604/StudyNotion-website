@@ -45,73 +45,83 @@ exports.showAllCategories = async (req, res) => {
 
 exports.categoryPageDetails = async (req, res) => {
   try {
-    const { categoryId } = req.body
+    const { categoryId } = req.body;
 
-    // Get courses for the specified category
+    if (!categoryId) {
+      return res.status(400).json({
+        success: false,
+        message: "categoryId is required",
+      });
+    }
+
+    // Get selected category with published courses
     const selectedCategory = await Category.findById(categoryId)
       .populate({
         path: "courses",
         match: { status: "Published" },
         populate: "ratingAndReviews",
       })
-      .exec()
+      .exec();
 
-    console.log("SELECTED COURSE", selectedCategory)
-    // Handle the case when the category is not found
     if (!selectedCategory) {
-      console.log("Category not found.")
-      return res
-        .status(404)
-        .json({ success: false, message: "Category not found" })
-    }
-    // Handle the case when there are no courses
-    if (selectedCategory.courses.length === 0) {
-      console.log("No courses found for the selected category.")
       return res.status(404).json({
         success: false,
-        message: "No courses found for the selected category.",
-      })
+        message: "Category not found",
+      });
     }
 
-    // Get courses for other categories
+    if (!selectedCategory.courses || selectedCategory.courses.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "No published courses found for the selected category",
+      });
+    }
+
+    // Get other categories (excluding the selected one)
     const categoriesExceptSelected = await Category.find({
       _id: { $ne: categoryId },
-    })
-    let differentCategory = await Category.findOne(
-      categoriesExceptSelected[getRandomInt(categoriesExceptSelected.length)]
-        ._id
-    )
-      .populate({
-        path: "courses",
-        match: { status: "Published" },
-      })
-      .exec()
-    console.log()
-    // Get top-selling courses across all categories
+    });
+
+    let differentCategory = null;
+    if (categoriesExceptSelected.length > 0) {
+      const randomIndex = getRandomInt(categoriesExceptSelected.length);
+      const randomCategoryId = categoriesExceptSelected[randomIndex]._id;
+
+      differentCategory = await Category.findById(randomCategoryId)
+        .populate({
+          path: "courses",
+          match: { status: "Published" },
+        })
+        .exec();
+    }
+
+    // Get most selling courses across all categories
     const allCategories = await Category.find()
       .populate({
         path: "courses",
         match: { status: "Published" },
       })
-      .exec()
-    const allCourses = allCategories.flatMap((category) => category.courses)
+      .exec();
+
+    const allCourses = allCategories.flatMap((cat) => cat.courses || []);
     const mostSellingCourses = allCourses
       .sort((a, b) => b.sold - a.sold)
-      .slice(0, 10)
+      .slice(0, 10);
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       data: {
         selectedCategory,
         differentCategory,
         mostSellingCourses,
       },
-    })
+    });
   } catch (error) {
+    console.error("ERROR in categoryPageDetails:", error);
     return res.status(500).json({
       success: false,
       message: "Internal server error",
       error: error.message,
-    })
+    });
   }
-}
+};
