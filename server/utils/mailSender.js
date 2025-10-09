@@ -2,16 +2,26 @@ const nodemailer = require("nodemailer")
 
 const mailSender = async (email, title, body) => {
   try {
+    // let transporter = nodemailer.createTransport({
+    //   host: process.env.MAIL_HOST,
+    //   port: 465,
+    //   secure: true, // true for 465, false for other ports
+    //   auth: {
+    //     user: process.env.MAIL_USER,
+    //     pass: process.env.MAIL_PASS,
+    //   },
+    //    tls: {
+    //     rejectUnauthorized: false, // ✅ Bypass certificate validation
+    // }
+    // })
+
     let transporter = nodemailer.createTransport({
-      host: process.env.MAIL_HOST,
+      service: "gmail",
       auth: {
         user: process.env.MAIL_USER,
         pass: process.env.MAIL_PASS,
       },
-       tls: {
-        rejectUnauthorized: false, // ✅ Bypass certificate validation
-    }
-    })
+    });
 
     let info = await transporter.sendMail({
       from: `"Studynotion | CodeHelp" <${process.env.MAIL_USER}>`, // sender address

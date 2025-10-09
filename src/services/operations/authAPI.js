@@ -1,5 +1,4 @@
 import { toast } from "react-hot-toast"
-
 import { setLoading, setToken } from "../../slices/authSlice"
 import { resetCart } from "../../slices/cartSlice"
 import { setUser } from "../../slices/profileSlice"
@@ -41,6 +40,7 @@ export function sendOtp(email, navigate) {
     toast.dismiss(toastId)
   }
 }
+
 
 export function signUp(
   accountType,
@@ -144,23 +144,33 @@ export function getPasswordResetToken(email, setEmailSent) {
 
 export function resetPassword(password, confirmPassword, token, navigate) {
   return async (dispatch) => {
+    const toastId = toast.loading("Loading...")
+    dispatch(setLoading(true))
     try {
       const response = await apiConnector("POST", RESETPASSWORD_API, {
         password,
         confirmPassword,
-        token, // ✅ backend needs this
-      });
+        token,
+      })
 
-      if (response.data.success) {
-        // show success toast here if needed
-        navigate("/login");
-      } else {
-        // show error toast here
+      console.log("RESETPASSWORD RESPONSE............", response)
+
+      if (!response.data.success) {
+        throw new Error(response.data.message)
       }
+
+       
+
+      toast.success("Password Reset Successfully")
+      navigate("/login")
     } catch (error) {
-      console.error("RESET PASSWORD ERROR", error);
-    }
-  };
+  console.log("RESETPASSWORD ERROR............", error)
+  toast.error(error.response?.data?.message || "Failed To Reset")
+}
+
+    toast.dismiss(toastId)
+    dispatch(setLoading(false))
+  }
 }
 
 export function logout(navigate) {
@@ -174,3 +184,4 @@ export function logout(navigate) {
     navigate("/")
   }
 }
+
